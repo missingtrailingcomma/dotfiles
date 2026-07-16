@@ -858,17 +858,10 @@ defaults write com.apple.messageshelper.MessageController SOInputLineSettings -d
 # defaults write com.irradiatedsoftware.SizeUp ShowPrefsOnNextStart -bool false
 
 ###############################################################################
-# Sublime Text                                                                #
+# Rectangle.app                                                               #
 ###############################################################################
 
-# Install Sublime Text settings
-# cp -r init/Preferences.sublime-settings ~/Library/Application\ Support/Sublime\ Text*/Packages/User/Preferences.sublime-settings 2> /dev/null
-###############################################################################
-# Spectacle.app                                                               #
-###############################################################################
-
-# Set up my preferred keyboard shortcuts
-yes | cp -rf init/spectacle.json ~/Library/Application\ Support/Spectacle/Shortcuts.json 2> /dev/null
+yes | cp -rf init/RectangleConfig.json ~/Library/Application\ Support/Rectangle/RectangleConfig.json 2> /dev/null
 
 ###############################################################################
 # Transmission.app                                                            #
@@ -889,7 +882,7 @@ yes | cp -rf init/spectacle.json ~/Library/Application\ Support/Spectacle/Shortc
 # defaults write org.m0k.transmission CheckRemoveDownloading -bool true
 
 # Trash original torrent files
-# defaults write org.m0k.transmission DeleteOriginalTorrent -bool true
+defaults write org.m0k.transmission DeleteOriginalTorrent -bool true
 
 # Hide the donate message
 # defaults write org.m0k.transmission WarningDonate -bool false

@@ -63,7 +63,7 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   brew install tw93/tap/mole
 
   # system
-  brew install spectacle --cask
+  brew install rectangle --cask
 
   # files
   brew install keka --cask
