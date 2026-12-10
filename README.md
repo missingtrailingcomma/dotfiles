@@ -2,8 +2,10 @@
 
 ## Get Started
 
+On a fresh machine:
+
 ```sh
-git clone https://github.com/missingtrailingcomma/dotfiles.git && cd dotfiles && source bootstrap.sh
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/missingtrailingcomma/dotfiles/master/install.sh)"
 ```
 
 To update, `cd` into your local `dotfiles` repository and then:
@@ -13,6 +15,8 @@ source bootstrap.sh
 ```
 
 ## Overview
+
+`install.sh` installs Homebrew and `gh`, authenticates GitHub, clones this repo into `~/Projectx/dotfiles`, and runs `bootstrap.sh`.
 
 `bootstrap.sh` sets up a few things:
 

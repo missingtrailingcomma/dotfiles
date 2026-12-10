@@ -19,10 +19,10 @@ jobs:
           fi
 
       - name: Check bash syntax
-        run: bash -n bootstrap.sh packages.sh macos.sh
+        run: bash -n install.sh bootstrap.sh packages.sh macos.sh
 
       - name: Run shellcheck
-        run: shellcheck bootstrap.sh packages.sh macos.sh
+        run: shellcheck install.sh bootstrap.sh packages.sh macos.sh
 
       - name: Check zsh syntax
         run: zsh -n .zshrc oh-my-zsh/custom/*.zsh oh-my-zsh/custom/themes/*.zsh-theme
