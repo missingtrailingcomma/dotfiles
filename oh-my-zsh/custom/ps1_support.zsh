@@ -12,6 +12,6 @@ function abbrev_pwd() {
 function title_escape() {
   case "$TERM" in
     screen*) printf "\001\033k%s\033\\\\\002" "$1";;
-    *) echo ""
+    *) return ;;
   esac
 }

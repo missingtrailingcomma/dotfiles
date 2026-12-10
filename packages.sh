@@ -9,13 +9,13 @@ brew bundle --file="${SCRIPT_DIR}/Brewfile"
 
 BREW_PREFIX="$(brew --prefix)"
 ln -sf "${BREW_PREFIX}/bin/gsha256sum" "${BREW_PREFIX}/bin/sha256sum"
-yes | "${BREW_PREFIX}/opt/fzf/install"
+"${BREW_PREFIX}/opt/fzf/install" --key-bindings --completion --no-update-rc
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   uv tool install --upgrade spotdl
 
   # Mac App Store apps (kept outside Brewfile since mas requires App Store GUI login)
-  mas lucky WeChat
+  mas install 836500024 # WeChat
   mas install 1432731683 # Adblock Plus for Safari ABP
 fi
 

@@ -74,13 +74,14 @@ plugins=(
     python
     golang
     zsh-autosuggestions
-    zsh-completions
     zsh-syntax-highlighting
 )
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   plugins+=(macos)
 fi
+
+fpath+=${ZSH_CUSTOM:-${ZSH:-~/.oh-my-zsh}/custom}/plugins/zsh-completions/src
 
 source $ZSH/oh-my-zsh.sh
 
