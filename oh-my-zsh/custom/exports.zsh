@@ -11,11 +11,11 @@ export NODE_REPL_MODE='sloppy';
 # Make Python use UTF-8 encoding for output to stdin, stdout, and stderr.
 export PYTHONIOENCODING='UTF-8';
 
-# Increase Bash history size. Allow 32³ entries; the default is 500.
-export HISTSIZE='32768';
-export HISTFILESIZE="${HISTSIZE}";
-# Omit duplicates and commands that begin with a space from history.
-export HISTCONTROL='ignoreboth';
+# Increase Zsh history size. Allow 32³ entries; the default is 500.
+HISTSIZE=32768
+SAVEHIST="${HISTSIZE}"
+# Omit commands that begin with a space from history.
+setopt histignorespace
 
 # Prefer US English and use UTF-8.
 export LANG='en_US.UTF-8';

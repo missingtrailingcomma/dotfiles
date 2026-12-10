@@ -1,4 +1,5 @@
 # set PATH environment variable
+typeset -U path PATH
 # brew installed binary should override default binary
 if [[ "$(uname -s)" == "Darwin" ]]; then
   export PATH=/opt/homebrew/bin:$PATH

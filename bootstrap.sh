@@ -2,7 +2,7 @@
 
 function gitCloneIfNotExist() {
   if [[ ! -d $2 ]]; then
-    mkdir -p "$2"
+    mkdir -p "$(dirname "$2")"
     git clone "$1" "$2"
   fi
 }
@@ -104,8 +104,6 @@ function doIt() {
     gitCloneIfNotExist https://github.com/zsh-users/zsh-autosuggestions "$ZSH_PLUGIN_PATH/zsh-autosuggestions"
   fi
 
-  # TODO: set up github as well
-
   echo "- create other necessary dirs"
   mkdir -p ~/Downloads
   mkdir -p ~/Desktop
@@ -123,11 +121,12 @@ function doIt() {
   bash "${PCONTEXT_DIR}/setup.sh" || return 1
 
   if [[ "$(uname -s)" == "Darwin" ]]; then
-    echo "[AI] Run ./macos.sh to tune macos default"
+    read -r -p "Run macos.sh to apply macOS defaults? (y/n) " -n 1
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+      bash "${DOTFILES_DIR}/macos.sh"
+    fi
   fi
-
-  echo "- check bootstrap.sh to set up github, https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent"
-  # ssh-keygen -t ed25519 -C "trailingcomma@gmail.com"
 
   echo -e "\nDone done."
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # ref: https://mths.be/macos
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 # Close any open System Settings panes to prevent them from overriding settings
 osascript -e 'tell application "System Settings" to quit'
 
@@ -76,7 +78,7 @@ vendor_id=$(ioreg -n IOHIDKeyboard -r | awk -F'= ' '/VendorID/ {print $2; exit}'
 product_id=$(ioreg -n IOHIDKeyboard -r | awk -F'= ' '/ProductID/ {print $2; exit}')
 if [[ -n "$vendor_id" && -n "$product_id" ]]; then
   keyboard_id="${vendor_id}-${product_id}-0"
-  defaults -currentHost write -g "com.apple.keyboard.modifiermapping.${keyboard_id}" -array-add '
+  defaults -currentHost write -g "com.apple.keyboard.modifiermapping.${keyboard_id}" -array '
 <dict>
   <key>HIDKeyboardModifierMappingDst</key>
   <integer>30064771300</integer>
@@ -178,11 +180,8 @@ defaults write com.apple.messageshelper.MessageController SOInputLineSettings -d
 defaults write com.apple.messageshelper.MessageController SOInputLineSettings -dict-add "continuousSpellCheckingEnabled" -bool false
 
 # Rectangle.app config
-mkdir -p ~/Library/Application\ Support/Rectangle
-cp -f init/RectangleConfig.json ~/Library/Application\ Support/Rectangle/RectangleConfig.json 2> /dev/null
-
-# Transmission.app: trash original torrent files
-defaults write org.m0k.transmission DeleteOriginalTorrent -bool true
+mkdir -p "${HOME}/Library/Application Support/Rectangle"
+cp -f "${SCRIPT_DIR}/init/RectangleConfig.json" "${HOME}/Library/Application Support/Rectangle/RectangleConfig.json" 2> /dev/null
 
 ###############################################################################
 # Kill affected applications                                                  #
@@ -195,14 +194,12 @@ for app in \
   "Contacts" \
   "Dock" \
   "Finder" \
-  "Google Chrome" \
   "Mail" \
   "Messages" \
   "Photos" \
   "Safari" \
   "SystemUIServer" \
-  "Terminal" \
-  "Transmission"; do
+  "Terminal"; do
   killall "${app}" &> /dev/null
 done
 echo "Done. Note that some of these changes require a logout/restart to take effect."
