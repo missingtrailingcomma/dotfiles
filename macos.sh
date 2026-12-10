@@ -16,6 +16,11 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 # General UI/UX                                                               #
 ###############################################################################
 
+# Enable automatic Light/Dark appearance and auto-hide menu bar
+defaults write NSGlobalDomain AppleInterfaceStyle -string "Dark"
+defaults write NSGlobalDomain AppleInterfaceStyleSwitchesAutomatically -bool true
+defaults write NSGlobalDomain _HIHideMenuBar -bool true
+
 # Show scrollbars only when scrolling
 defaults write NSGlobalDomain AppleShowScrollBars -string "WhenScrolling"
 
@@ -64,20 +69,44 @@ defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 defaults write NSGlobalDomain KeyRepeat -int 2
 defaults write NSGlobalDomain InitialKeyRepeat -int 15
 
+# Disable automatic capitalization, smart dashes/quotes, double-space period, and spell correction
+defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticPeriodSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
+defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
+defaults write NSGlobalDomain WebAutomaticSpellingCorrectionEnabled -bool false
+
 # Set language and text formats
-defaults write NSGlobalDomain AppleLanguages -array "en" "cn"
-defaults write NSGlobalDomain AppleLocale -string "en_CA@currency=CAD"
+defaults write NSGlobalDomain AppleLanguages -array "en" "zh-Hans-CA"
+defaults write NSGlobalDomain AppleLocale -string "en_001@currency=cad;rg=cazzzz"
 defaults write NSGlobalDomain AppleMeasurementUnits -string "Centimeters"
 defaults write NSGlobalDomain AppleMetricUnits -bool true
 
 # Show language menu in the top right corner of the boot screen
 sudo defaults write /Library/Preferences/com.apple.loginwindow showInputMenu -bool true
 
-# Remap CapsLock -> Control for the internal keyboard
-vendor_id=$(ioreg -n IOHIDKeyboard -r | awk -F'= ' '/VendorID/ {print $2; exit}')
-product_id=$(ioreg -n IOHIDKeyboard -r | awk -F'= ' '/ProductID/ {print $2; exit}')
-if [[ -n "$vendor_id" && -n "$product_id" ]]; then
-  keyboard_id="${vendor_id}-${product_id}-0"
+# Disable Spotlight Cmd + Space shortcut and hide Siri menu bar icon
+defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 '<dict><key>enabled</key><integer>0</integer></dict>'
+defaults write com.apple.Siri StatusMenuVisible -bool false
+
+# Remap CapsLock -> Control for connected keyboards
+keyboard_ids=()
+while read -r vid pid; do
+  if (( vid > 0 && pid > 0 )); then
+    keyboard_ids+=("$((vid))-$((pid))-0")
+  fi
+done < <(hidutil list 2>/dev/null | awk '$4 == 1 && $5 == 6 && $1 ~ /^0x[0-9a-fA-F]+$/ && $2 ~ /^0x[0-9a-fA-F]+$/ { print $1, $2 }' | sort -u)
+
+if (( ${#keyboard_ids[@]} == 0 )); then
+  vendor_id=$(ioreg -n IOHIDKeyboard -r | awk -F'= ' '/VendorID/ {print $2; exit}')
+  product_id=$(ioreg -n IOHIDKeyboard -r | awk -F'= ' '/ProductID/ {print $2; exit}')
+  if [[ -n "$vendor_id" && -n "$product_id" ]]; then
+    keyboard_ids+=("${vendor_id}-${product_id}-0")
+  fi
+fi
+
+for keyboard_id in "${keyboard_ids[@]}"; do
   defaults -currentHost write -g "com.apple.keyboard.modifiermapping.${keyboard_id}" -array '
 <dict>
   <key>HIDKeyboardModifierMappingDst</key>
@@ -85,7 +114,7 @@ if [[ -n "$vendor_id" && -n "$product_id" ]]; then
   <key>HIDKeyboardModifierMappingSrc</key>
   <integer>30064771129</integer>
 </dict>'
-fi
+done
 
 ###############################################################################
 # Screen                                                                      #
@@ -112,9 +141,12 @@ sudo defaults write /Library/Preferences/com.apple.windowserver DisplayResolutio
 # Allow quitting Finder via Cmd + Q
 defaults write com.apple.finder QuitMenuItem -bool true
 
-# Set Downloads as the default location for new Finder windows
+# Set iCloud Drive Downloads as the default location for new Finder windows
 defaults write com.apple.finder NewWindowTarget -string "PfLo"
-defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/Downloads/"
+defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}/Library/Mobile%20Documents/com~apple~CloudDocs/Downloads/"
+
+# Hide external hard drives on the Desktop
+defaults write com.apple.finder ShowExternalHardDrivesOnDesktop -bool false
 
 # Show all filename extensions, status bar, path bar, POSIX path in title, folders first
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true
@@ -130,22 +162,29 @@ defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
-# Use icon view in all Finder windows by default
-defaults write com.apple.finder FXPreferredViewStyle -string "icnv"
+# Use list view in all Finder windows by default
+defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 
-# Disable the warning before emptying the Trash
+# Disable the warning before emptying the Trash and auto-remove items after 30 days
 defaults write com.apple.finder WarnOnEmptyTrash -bool false
+defaults write com.apple.finder FXRemoveOldTrashItems -bool true
 
 ###############################################################################
-# Dock                                                                        #
+# Dock & Window Manager                                                       #
 ###############################################################################
 
-# Set the icon size of Dock items to 128 pixels
+# Position Dock on the left, set icon size to 128px, auto-hide, hide recents, translucent hidden apps
+defaults write com.apple.dock orientation -string "left"
 defaults write com.apple.dock tilesize -int 128
-
-# Automatically hide and show the Dock, and make hidden app icons translucent
 defaults write com.apple.dock autohide -bool true
+defaults write com.apple.dock show-recents -bool false
 defaults write com.apple.dock showhidden -bool true
+
+# Disable tiled window margins and hide desktop icons and widgets
+defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+defaults write com.apple.WindowManager HideDesktop -bool true
+defaults write com.apple.WindowManager StandardHideDesktopIcons -bool true
+defaults write com.apple.WindowManager StandardHideWidgets -bool true
 
 # Reset Launchpad
 find "${HOME}/Library/Application Support/Dock" -name "*-*.db" -maxdepth 1 -delete
@@ -154,8 +193,10 @@ find "${HOME}/Library/Application Support/Dock" -name "*-*.db" -maxdepth 1 -dele
 # Terminal, Time Machine, TextEdit, Software Update, & Apps                   #
 ###############################################################################
 
-# Only use UTF-8 in Terminal.app
+# Only use UTF-8 in Terminal.app and use custom startup profile
 defaults write com.apple.terminal StringEncodings -array 4
+defaults write com.apple.terminal "Startup Window Settings" -string $'_\xc2\xa0bvc'
+defaults write com.apple.terminal NewWindowSettingsBehavior -int 2
 
 # Prevent Time Machine from prompting to use new hard drives as backup volume
 defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
