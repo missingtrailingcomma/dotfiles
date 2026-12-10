@@ -3,9 +3,14 @@
 if [[ "$(uname -s)" == "Darwin" ]]; then
   export PATH=/opt/homebrew/bin:$PATH
 elif [[ "$(uname -s)" == "Linux" ]]; then
-  export PATH=$HOME/.linuxbrew/bin:$PATH
+  [[ -d /home/linuxbrew/.linuxbrew/bin ]] && export PATH=/home/linuxbrew/.linuxbrew/bin:$PATH
+  [[ -d $HOME/.linuxbrew/bin ]] && export PATH=$HOME/.linuxbrew/bin:$PATH
 fi
-export PATH=/usr/local/bin:/usr/local/sbin:$HOME/bin:$(go env GOPATH)/bin:$HOME/.local/bin:$PATH
+GOPATH_BIN=""
+if command -v go >/dev/null 2>&1; then
+  GOPATH_BIN="$(go env GOPATH)/bin:"
+fi
+export PATH="/usr/local/bin:/usr/local/sbin:$HOME/bin:${GOPATH_BIN}$HOME/.local/bin:$PATH"
 
 # Path to your oh-my-zsh installation.
 export ZSH=~/.oh-my-zsh
@@ -63,11 +68,9 @@ plugins=(
     common-aliases
     encode64
     extract
-    fasd
     git
     history
     history-substring-search
-    mercurial
     python
     golang
     zsh-autosuggestions
@@ -101,7 +104,6 @@ source $ZSH/oh-my-zsh.sh
 # ssh
 # export SSH_KEY_PATH="~/.ssh/rsa_id"
 
-autoload -U compinit && compinit
 setopt histignorealldups sharehistory
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh

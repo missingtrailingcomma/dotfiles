@@ -34,5 +34,7 @@ export GPG_TTY=$(tty);
 # Linux specific
 if [[ "$(uname -s)" == "Linux" ]]; then
   # http://tldp.org/HOWTO/Program-Library-HOWTO/shared-libraries.html
-  export LD_LIBRARY_PATH=$HOME/homebrew/lib:$LD_LIBRARY_PATH
+  if [[ -d "$HOME/.linuxbrew/lib" ]]; then
+    export LD_LIBRARY_PATH="$HOME/.linuxbrew/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  fi
 fi

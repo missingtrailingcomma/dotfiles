@@ -20,7 +20,6 @@ function doIt() {
   rsync --exclude ".git/" \
     --exclude ".DS_Store" \
     --exclude ".vscode" \
-    --exclude "ssh-screen" \
     --exclude "oh-my-zsh" \
     --exclude "init" \
     --exclude "macos.sh" \
@@ -38,15 +37,15 @@ function doIt() {
     source ~/.zshrc
   fi
 
-  rsync --exclude ".DS_Store" \
-      --exclude ".vscode" \
-      -avh --no-perms ./ssh-screen ~/bin &>/dev/null;
-  chmod +x ~/bin/ssh-screen
-
   if ! type brew &>/dev/null; then
     echo "- installing homebrew"
     if [[ "$(uname -s)" == "Darwin" ]]; then
-      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      if [[ -x /opt/homebrew/bin/brew ]]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+      elif [[ -x /usr/local/bin/brew ]]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+      fi
 
       # ref: https://github.com/atomantic/dotfiles/blob/master/install.sh
       xcode-select --install 2>&1 > /dev/null
@@ -55,9 +54,9 @@ function doIt() {
     elif [[ "$(uname -s)" == "Linux" ]]; then
       # ref: https://docs.brew.sh/Homebrew-on-Linux
       git clone https://github.com/Homebrew/brew ~/.linuxbrew/Homebrew
-      mkdir ~/.linuxbrew/bin
-      ln -s ../Homebrew/bin/brew ~/.linuxbrew/bin
-      eval $(~/.linuxbrew/bin/brew shellenv)
+      mkdir -p ~/.linuxbrew/bin
+      ln -sf ../Homebrew/bin/brew ~/.linuxbrew/bin/brew
+      eval "$(~/.linuxbrew/bin/brew shellenv)"
     fi
   fi
 
@@ -77,7 +76,7 @@ function doIt() {
       --exclude ".vscode" \
       -avh --no-perms ./oh-my-zsh/* ~/.oh-my-zsh &>/dev/null;
 
-    local ZSH_PLUGIN_PATH=${ZSH_CUSTOM1:-$ZSH/custom}/plugins
+    local ZSH_PLUGIN_PATH=${ZSH_CUSTOM:-$OH_MY_ZSH_DIR/custom}/plugins
     gitCloneIfNotExist https://github.com/djui/alias-tips.git $ZSH_PLUGIN_PATH/alias-tips
     gitCloneIfNotExist https://github.com/zsh-users/zsh-completions $ZSH_PLUGIN_PATH/zsh-completions
     gitCloneIfNotExist https://github.com/zsh-users/zsh-syntax-highlighting.git $ZSH_PLUGIN_PATH/zsh-syntax-highlighting

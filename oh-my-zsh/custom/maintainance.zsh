@@ -1,8 +1,8 @@
 # list homebrew installed packages and their size
 # ref: https://gist.github.com/eguven/23d8c9fc78856bd20f65f8bcf03e691b
 function brewsize() {
-  for pkg in `brew list -f1 | egrep -v '\.|\.\.'`
-    do echo $pkg `brew info $pkg | egrep '[0-9]* files, ' | sed 's/^.*[0-9]* files, \(.*\)).*$/\1/'`
+  for pkg in $(brew list --formula -1); do
+    echo "$pkg" "$(brew info "$pkg" | grep -E '[0-9]* files, ' | sed 's/^.*[0-9]* files, \(.*\)).*$/\1/')"
   done
 }
 
@@ -28,6 +28,3 @@ alias chromekill="ps ux | grep '[C]hrome Helper --type=renderer' | grep -v exten
 
 # Reload the shell (i.e. invoke as a login shell)
 alias reload="exec $SHELL -l"
-
-# https://unix.stackexchange.com/questions/37709/how-to-disable-autocorrection-for-sudo-command-in-zsh
-alias sudo='nocorrect sudo'

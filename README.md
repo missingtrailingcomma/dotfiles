@@ -3,7 +3,7 @@
 ## Get Started
 
 ```sh
-git clone https://github.com/love4shen/dotfiles.git && cd dotfiles && source bootstrap.sh
+git clone https://github.com/missingtrailingcomma/dotfiles.git && cd dotfiles && source bootstrap.sh
 ```
 
 To update, `cd` into your local `dotfiles` repository and then:
@@ -17,12 +17,12 @@ source bootstrap.sh
 `bootstrap.sh` sets up a few things:
 
 - rsync various dotfiles
-- install `homebrew` and a few brew formulas as well as GUI if the OS is macos via `brew.sh`
-- install `oh-my-zsh` along with some plugins
-- make `zsh` the default shell
+- install `homebrew` and CLI/GUI tools via `brew.sh` (including `uv`, `deno`, and `spotdl` on macOS)
+- install `oh-my-zsh` along with custom plugins and config
+- make Homebrew `zsh` the default shell
 - configure `git`
-- create the project dir and fill in a few projects
-- tune macos defaults via `macos.sh`
+- create `~/Projectx` and standard home directories
+- remind you to run `./macos.sh` to apply macOS defaults
 
 ## Credit
 
