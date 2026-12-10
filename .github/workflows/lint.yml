@@ -1,0 +1,37 @@
+name: Lint
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install zsh and shellcheck
+        run: |
+          if ! command -v zsh >/dev/null || ! command -v shellcheck >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y zsh shellcheck
+          fi
+
+      - name: Check bash syntax
+        run: bash -n bootstrap.sh packages.sh macos.sh
+
+      - name: Run shellcheck
+        run: shellcheck bootstrap.sh packages.sh macos.sh
+
+      - name: Check zsh syntax
+        run: zsh -n .zshrc oh-my-zsh/custom/*.zsh oh-my-zsh/custom/themes/*.zsh-theme
+
+      - name: Check Brewfile syntax
+        run: ruby -c Brewfile
+
+      - name: Validate .gitconfig
+        run: git config --file .gitconfig --list > /dev/null
+
+      - name: Validate JSON configs
+        run: jq empty init/RectangleConfig.json

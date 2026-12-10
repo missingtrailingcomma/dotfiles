@@ -47,7 +47,7 @@ function doIt() {
   fi
   ln -sfn "${DOTFILES_DIR}/.gitconfig" "${HOME}/.gitconfig"
 
-  read -p "Should symlink .zshrc? (y/n) " -n 1
+  read -r -p "Should symlink .zshrc? (y/n) " -n 1
   echo ""
   if [[ $REPLY =~ ^[Yy]$ ]]; then
     ln -sfn "${DOTFILES_DIR}/.zshrc" "${HOME}/.zshrc"
@@ -64,9 +64,9 @@ function doIt() {
       fi
 
       # ref: https://github.com/atomantic/dotfiles/blob/master/install.sh
-      xcode-select --install 2>&1 > /dev/null
-      sudo xcode-select -s /Applications/Xcode.app/Contents/Developer 2>&1 > /dev/null
-      sudo xcodebuild -license accept 2>&1 > /dev/null
+      xcode-select --install &> /dev/null
+      sudo xcode-select -s /Applications/Xcode.app/Contents/Developer &> /dev/null
+      sudo xcodebuild -license accept &> /dev/null
     elif [[ "$(uname -s)" == "Linux" ]]; then
       # ref: https://docs.brew.sh/Homebrew-on-Linux
       git clone https://github.com/Homebrew/brew ~/.linuxbrew/Homebrew
@@ -133,7 +133,7 @@ function doIt() {
   fi
 }
 
-read -p "This may overwrite/symlink existing files in your home directory. Are you sure? (y/n) " -n 1
+read -r -p "This may overwrite/symlink existing files in your home directory. Are you sure? (y/n) " -n 1
 echo ""
 if [[ $REPLY =~ ^[Yy]$ ]]; then
   doIt
