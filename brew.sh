@@ -35,8 +35,8 @@ brew install ffmpeg
 
 # Languages & package managers
 brew install node
-brew install python@3.12
-brew install pipx
+brew install deno
+brew install uv
 
 # Download & archive
 brew install yt-dlp
@@ -54,7 +54,7 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 
   # Media
   brew install vlc --cask
-  pipx install spotdl --python python3.12 --force
+  uv tool install --upgrade spotdl
 
   # Dev
   brew install visual-studio-code --cask
