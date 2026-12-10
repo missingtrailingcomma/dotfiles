@@ -6,7 +6,7 @@ alias doc="cd ~/Documents"
 alias p="cd ~/Projectx"
 alias temp="cd /tmp/"
 
-if [[ ! "$(uname -s)" == "Darwin" ]]; then
+if [[ "$(uname -s)" == "Darwin" ]]; then
   # Change working directory to the top-most Finder window location
   function cdf() { # short for `cdfinder`
     cd "$(osascript -e 'tell app "Finder" to POSIX path of (insertion location as alias)')";
@@ -47,7 +47,7 @@ function fs() {
 	fi;
 }
 
-if [[ ! "$(uname -s)" == "Darwin" ]]; then
+if [[ "$(uname -s)" == "Darwin" ]]; then
   # Show/hide hidden files in Finder
   alias show="defaults write com.apple.finder AppleShowAllFiles -bool true && killall Finder"
 

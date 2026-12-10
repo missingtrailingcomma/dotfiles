@@ -34,7 +34,7 @@ function doIt() {
   read -p "Should rsync .zshrc? (y/n) " -n 1
   echo ""
   if [[ $REPLY =~ ^[Yy]$ ]]; then
-    rsync ".zshrc" . ~ &>/dev/null;
+    rsync -avh --no-perms ".zshrc" ~ &>/dev/null;
     source ~/.zshrc
   fi
 
@@ -61,7 +61,7 @@ function doIt() {
     fi
   fi
 
-  if ! type brew &>/dev/null; then
+  if type brew &>/dev/null; then
     echo "installing homebrew formulas"
     ./brew.sh;
   fi
@@ -87,7 +87,7 @@ function doIt() {
   echo "- setting up git"
   git config --global user.name "$GIT_AUTHOR_NAME"
   git config --global user.email "$GIT_AUTHOR_EMAIL"
-  git config --global core.excludesfile ~/.gitignore_global
+  git config --global core.excludesfile ~/.gitignore
 
   # TODO: set up github as well
 
@@ -111,10 +111,13 @@ function doIt() {
   echo -e "\nDone done."
 
   # Switch to using brew-installed zsh as default shell
-  if ! fgrep -q '~/homebrew/bin/zsh' /etc/shells && [[ $SHELL != '~/homebrew/bin/zsh' ]]; then
-    echo "- switching to zsh"
-    echo "/opt/homebrew/bin/zsh" | sudo tee -a /etc/shells;
-    chsh -s ~/homebrew/bin/zsh;
+  if type brew &>/dev/null; then
+    local BREW_ZSH="$(brew --prefix)/bin/zsh"
+    if [[ -x "$BREW_ZSH" ]] && [[ "$SHELL" != "$BREW_ZSH" ]]; then
+      echo "- switching to zsh"
+      grep -qxF "$BREW_ZSH" /etc/shells || echo "$BREW_ZSH" | sudo tee -a /etc/shells;
+      chsh -s "$BREW_ZSH";
+    fi
   fi;
 }
 
