@@ -13,8 +13,14 @@ Thumbs.db
 .Spotlight-V100
 .Trashes
 
-# vim swap file
+# vim runtime & swap files
 *.swp
+.vim/backups/*
+!.vim/backups/.gitkeep
+.vim/swaps/*
+!.vim/swaps/.gitkeep
+.vim/undo/*
+!.vim/undo/.gitkeep
 
 # node related file
 node_modules

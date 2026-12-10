@@ -16,11 +16,10 @@ source bootstrap.sh
 
 `bootstrap.sh` sets up a few things:
 
-- rsync various dotfiles
-- install `homebrew` and CLI/GUI tools via `brew.sh` (including `uv`, `deno`, and `spotdl` on macOS)
+- symlink dotfiles (`.vimrc`, `.zshrc`, `.gitconfig`, `.vim/`, and `oh-my-zsh/custom/*`) into `~`
+- install `homebrew` and CLI/GUI tools via `Brewfile` and `packages.sh` (including `uv`, `deno`, `spotdl`, and `mas` on macOS)
 - install `oh-my-zsh` along with custom plugins and config
 - make Homebrew `zsh` the default shell
-- configure `git`
 - create `~/Projectx` and standard home directories
 - remind you to run `./macos.sh` to apply macOS defaults
 

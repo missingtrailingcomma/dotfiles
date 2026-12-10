@@ -2,39 +2,55 @@
 
 function gitCloneIfNotExist() {
   if [[ ! -d $2 ]]; then
-    mkdir -p $2
-    git clone $1 $2
+    mkdir -p "$2"
+    git clone "$1" "$2"
   fi
 }
 
 function doIt() {
-  local OH_MY_ZSH_DIR=~/.oh-my-zsh;
-  local HOME_BIN_DIR=~/bin;
-  local GIT_AUTHOR_NAME="Yizheng Shen"
-  local GIT_AUTHOR_EMAIL="trailingcomma@gmail.com"
+  local DOTFILES_DIR
+  DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+  local OH_MY_ZSH_DIR=~/.oh-my-zsh
+  local HOME_BIN_DIR=~/bin
 
   echo "- creating ~/bin"
-  mkdir -p $HOME_BIN_DIR
+  mkdir -p "$HOME_BIN_DIR"
 
-  echo "- rsyncing dot files"
-  rsync --exclude ".git/" \
-    --exclude ".DS_Store" \
-    --exclude ".vscode" \
-    --exclude "oh-my-zsh" \
-    --exclude "init" \
-    --exclude "macos.sh" \
-    --exclude "bootstrap.sh" \
-    --exclude "brew.sh" \
-    --exclude ".zshrc" \
-    --exclude "README.md" \
-    --exclude "LICENSE-MIT.txt" \
-    -avh --no-perms . ~ &>/dev/null;
+  echo "- symlinking dotfiles"
+  local dotfiles=(
+    .curlrc
+    .editorconfig
+    .gitignore
+    .hushlogin
+    .inputrc
+    .vimrc
+    .wgetrc
+  )
+  for file in "${dotfiles[@]}"; do
+    ln -sfn "${DOTFILES_DIR}/${file}" "${HOME}/${file}"
+  done
 
-  read -p "Should rsync .zshrc? (y/n) " -n 1
+  # Merge existing local ~/.vim into repo .vim and symlink
+  if [[ -d "${HOME}/.vim" && ! -L "${HOME}/.vim" ]]; then
+    echo "- merging existing ~/.vim into ${DOTFILES_DIR}/.vim"
+    if command -v rsync &>/dev/null; then
+      rsync -a --ignore-existing "${HOME}/.vim/" "${DOTFILES_DIR}/.vim/"
+    fi
+    rm -rf "${HOME}/.vim"
+  fi
+  ln -sfn "${DOTFILES_DIR}/.vim" "${HOME}/.vim"
+
+  # Back up any non-symlink ~/.gitconfig before linking repo .gitconfig (with ~/.gitconfig.local include)
+  if [[ -f "${HOME}/.gitconfig" && ! -L "${HOME}/.gitconfig" ]]; then
+    echo "- backing up existing ~/.gitconfig to ~/.gitconfig.backup (move local overrides to ~/.gitconfig.local)"
+    mv "${HOME}/.gitconfig" "${HOME}/.gitconfig.backup"
+  fi
+  ln -sfn "${DOTFILES_DIR}/.gitconfig" "${HOME}/.gitconfig"
+
+  read -p "Should symlink .zshrc? (y/n) " -n 1
   echo ""
   if [[ $REPLY =~ ^[Yy]$ ]]; then
-    rsync -avh --no-perms ".zshrc" ~ &>/dev/null;
-    source ~/.zshrc
+    ln -sfn "${DOTFILES_DIR}/.zshrc" "${HOME}/.zshrc"
   fi
 
   if ! type brew &>/dev/null; then
@@ -61,32 +77,32 @@ function doIt() {
   fi
 
   if type brew &>/dev/null; then
-    echo "installing homebrew formulas"
-    ./brew.sh;
+    echo "installing packages"
+    "${DOTFILES_DIR}/packages.sh"
   fi
 
   if [[ ! -d $OH_MY_ZSH_DIR ]]; then
-    echo "installing oh-my-zsh";
+    echo "installing oh-my-zsh"
     sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
   fi
 
   if [[ -d $OH_MY_ZSH_DIR ]]; then
-    echo "- rsyncing oh-my-zsh config"
-    rsync --exclude ".DS_Store" \
-      --exclude ".vscode" \
-      -avh --no-perms ./oh-my-zsh/* ~/.oh-my-zsh &>/dev/null;
+    echo "- symlinking oh-my-zsh custom config"
+    local ZSH_CUSTOM_DIR="${ZSH_CUSTOM:-$OH_MY_ZSH_DIR/custom}"
+    mkdir -p "${ZSH_CUSTOM_DIR}/themes"
+    for file in "${DOTFILES_DIR}"/oh-my-zsh/custom/*.zsh; do
+      ln -sfn "$file" "${ZSH_CUSTOM_DIR}/$(basename "$file")"
+    done
+    for file in "${DOTFILES_DIR}"/oh-my-zsh/custom/themes/*.zsh-theme; do
+      ln -sfn "$file" "${ZSH_CUSTOM_DIR}/themes/$(basename "$file")"
+    done
 
-    local ZSH_PLUGIN_PATH=${ZSH_CUSTOM:-$OH_MY_ZSH_DIR/custom}/plugins
-    gitCloneIfNotExist https://github.com/djui/alias-tips.git $ZSH_PLUGIN_PATH/alias-tips
-    gitCloneIfNotExist https://github.com/zsh-users/zsh-completions $ZSH_PLUGIN_PATH/zsh-completions
-    gitCloneIfNotExist https://github.com/zsh-users/zsh-syntax-highlighting.git $ZSH_PLUGIN_PATH/zsh-syntax-highlighting
-    gitCloneIfNotExist https://github.com/zsh-users/zsh-autosuggestions $ZSH_PLUGIN_PATH/zsh-autosuggestions
+    local ZSH_PLUGIN_PATH="${ZSH_CUSTOM_DIR}/plugins"
+    gitCloneIfNotExist https://github.com/djui/alias-tips.git "$ZSH_PLUGIN_PATH/alias-tips"
+    gitCloneIfNotExist https://github.com/zsh-users/zsh-completions "$ZSH_PLUGIN_PATH/zsh-completions"
+    gitCloneIfNotExist https://github.com/zsh-users/zsh-syntax-highlighting.git "$ZSH_PLUGIN_PATH/zsh-syntax-highlighting"
+    gitCloneIfNotExist https://github.com/zsh-users/zsh-autosuggestions "$ZSH_PLUGIN_PATH/zsh-autosuggestions"
   fi
-
-  echo "- setting up git"
-  git config --global user.name "$GIT_AUTHOR_NAME"
-  git config --global user.email "$GIT_AUTHOR_EMAIL"
-  git config --global core.excludesfile ~/.gitignore
 
   # TODO: set up github as well
 
@@ -95,10 +111,6 @@ function doIt() {
   mkdir -p ~/Desktop
   mkdir -p ~/Documents
   mkdir -p ~/Projectx
-
-  # pushd ~/Projectx
-  # git clone git@github.com:missingtrailingcomma/dotfiles.git
-  # popd
 
   if [[ "$(uname -s)" == "Darwin" ]]; then
     echo "[AI] Run ./macos.sh to tune macos default"
@@ -111,16 +123,17 @@ function doIt() {
 
   # Switch to using brew-installed zsh as default shell
   if type brew &>/dev/null; then
-    local BREW_ZSH="$(brew --prefix)/bin/zsh"
+    local BREW_ZSH
+    BREW_ZSH="$(brew --prefix)/bin/zsh"
     if [[ -x "$BREW_ZSH" ]] && [[ "$SHELL" != "$BREW_ZSH" ]]; then
       echo "- switching to zsh"
-      grep -qxF "$BREW_ZSH" /etc/shells || echo "$BREW_ZSH" | sudo tee -a /etc/shells;
-      chsh -s "$BREW_ZSH";
+      grep -qxF "$BREW_ZSH" /etc/shells || echo "$BREW_ZSH" | sudo tee -a /etc/shells
+      chsh -s "$BREW_ZSH"
     fi
-  fi;
+  fi
 }
 
-read -p "This may overwrite existing files in your home directory. Are you sure? (y/n) " -n 1
+read -p "This may overwrite/symlink existing files in your home directory. Are you sure? (y/n) " -n 1
 echo ""
 if [[ $REPLY =~ ^[Yy]$ ]]; then
   doIt

@@ -197,3 +197,12 @@
 [init]
 
 	defaultBranch = main
+
+[user]
+
+	name = Yizheng Ding
+	email = trailingcomma@gmail.com
+
+[include]
+
+	path = ~/.gitconfig.local
