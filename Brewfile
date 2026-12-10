@@ -12,6 +12,7 @@ brew "wget"
 # Dev & system tools
 brew "go"
 brew "git"
+brew "gh"
 brew "vim"
 brew "grep"
 brew "openssh"

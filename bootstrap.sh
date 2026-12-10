@@ -112,6 +112,16 @@ function doIt() {
   mkdir -p ~/Documents
   mkdir -p ~/Projectx
 
+  echo "- setting up pcontext"
+  local PCONTEXT_DIR="${HOME}/Projectx/pcontext"
+  if [[ ! -d "$PCONTEXT_DIR" ]]; then
+    if ! gh auth status &>/dev/null; then
+      gh auth login || return 1
+    fi
+    gh repo clone missingtrailingcomma/pcontext "$PCONTEXT_DIR" || return 1
+  fi
+  bash "${PCONTEXT_DIR}/setup.sh" || return 1
+
   if [[ "$(uname -s)" == "Darwin" ]]; then
     echo "[AI] Run ./macos.sh to tune macos default"
   fi

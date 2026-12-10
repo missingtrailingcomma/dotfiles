@@ -21,6 +21,7 @@ source bootstrap.sh
 - install `oh-my-zsh` along with custom plugins and config
 - make Homebrew `zsh` the default shell
 - create `~/Projectx` and standard home directories
+- clone `pcontext` into `~/Projectx/pcontext` using `gh` and run its `setup.sh`
 - remind you to run `./macos.sh` to apply macOS defaults
 
 ## Credit
