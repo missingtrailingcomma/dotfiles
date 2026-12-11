@@ -13,6 +13,7 @@ ln -sf "${BREW_PREFIX}/bin/gsha256sum" "${BREW_PREFIX}/bin/sha256sum"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
   uv tool install --upgrade spotdl
+  uv tool install --upgrade pricehist
 
   # Mac App Store apps (kept outside Brewfile since mas requires App Store GUI login)
   mas install 836500024 # WeChat
